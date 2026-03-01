@@ -1474,25 +1474,24 @@ void ClemensFrontend::doMainMenu(ImVec2 &anchor, ClemensHostInterop &interop) {
 
     //  ImGui hotkeys are not handled by the ImGui system, so handle the keypresses here
     if (guiMode_ == GUIMode::Emulator) {
-        if (ImGui::IsKeyDown(ImGuiKey_LeftAlt)) {
-            if (ImGui::IsKeyDown(ImGuiKey_LeftCtrl) || ImGui::IsKeyDown(ImGuiKey_RightCtrl)) {
-                if (ImGui::IsKeyPressed(ImGuiKey_F10) || ImGui::IsKeyPressed(ImGuiKey_0)) {
+        if (ImGui::GetIO().KeyAlt) {
+            if (ImGui::GetIO().KeyCtrl) {
+                if (ImGui::IsKeyPressed(ImGuiKey_F10)) {
                     if (interop.mouseLock) {
                         interop.action = ClemensHostInterop::MouseUnlock;
                     } else {
                         interop.action = ClemensHostInterop::MouseLock;
                     }
-                } else if (ImGui::IsKeyPressed(ImGuiKey_F11) ||
-                           ImGui::IsKeyPressed(ImGuiKey_Minus)) {
+                } else if (ImGui::IsKeyPressed(ImGuiKey_F11)) {
                     config_.hybridInterfaceEnabled = !config_.hybridInterfaceEnabled;
                     config_.setDirty();
-                } else if (ImGui::IsKeyPressed(ImGuiKey_F5) || ImGui::IsKeyPressed(ImGuiKey_5)) {
+                } else if (ImGui::IsKeyPressed(ImGuiKey_F5)) {
                     if (frameReadState_.isRunning) {
                         interop.action = ClemensHostInterop::PauseExecution;
                     } else {
                         interop.action = ClemensHostInterop::ContinueExecution;
                     }
-                } else if (ImGui::IsKeyPressed(ImGuiKey_F8) || ImGui::IsKeyPressed(ImGuiKey_8)) {
+                } else if (ImGui::IsKeyPressed(ImGuiKey_F8)) {
                     if (lastCommandState_.isFastModeOn) {
                         interop.action = ClemensHostInterop::DisableFastMode;
                     } else {
@@ -2091,6 +2090,9 @@ void ClemensFrontend::doMachineDiskStatus(ClemensDriveType driveType, float /*wi
                                  diskIndicatorSize, driveStatus.isSpinning);
         ImGui::SetCursorScreenPos(diskWidgetPos);
         if (ImGui::InvisibleButton("disk", diskWidgetSize)) {
+#if defined(__EMSCRIPTEN__)
+            clem_host_platform_select_disk(driveType, false);
+#else
             if (!browseDriveType_.has_value() || *browseDriveType_ != driveType) {
                 browseDriveType_ = driveType;
             } else {
@@ -2106,6 +2108,7 @@ void ClemensFrontend::doMachineDiskStatus(ClemensDriveType driveType, float /*wi
                 }
                 assetBrowser_.setDiskType(ClemensDiskAsset::diskTypeFromDriveType(driveType));
             }
+#endif
         }
         ImVec4 uiColor;
         if (ImGui::IsItemActive() || ImGui::IsItemHovered() || ImGui::IsItemFocused()) {
@@ -2256,6 +2259,9 @@ void ClemensFrontend::doMachineSmartDriveStatus(unsigned driveIndex, const char 
         if (browseSmartDriveIndex_.has_value() || !allowSelect) {
             ImGui::Dummy(diskWidgetSize);
         } else if (ImGui::InvisibleButton("disk", diskWidgetSize)) {
+#if defined(__EMSCRIPTEN__)
+            clem_host_platform_select_disk(driveIndex, true);
+#else
             if (!browseSmartDriveIndex_.has_value() || *browseSmartDriveIndex_ != driveIndex) {
                 browseSmartDriveIndex_ = driveIndex;
             } else {
@@ -2271,6 +2277,7 @@ void ClemensFrontend::doMachineSmartDriveStatus(unsigned driveIndex, const char 
                 }
                 assetBrowser_.setDiskType(ClemensDiskAsset::DiskHDD);
             }
+#endif
         }
         ImVec4 uiColor;
         if (allowSelect &&
@@ -3471,3 +3478,21 @@ void ClemensFrontend::onDebuggerCommandReboot() { rebootInternal(false); }
 void ClemensFrontend::onDebuggerCommandShutdown() { setGUIMode(GUIMode::ShutdownEmulator); }
 
 void ClemensFrontend::onDebuggerCommandPaste() { pasteClipboardToEmulator_ = true; }
+
+void ClemensFrontend::insertDisk(ClemensDriveType driveType, std::string path) {
+    if (isBackendRunning()) {
+        backendQueue_.insertDisk(driveType, path);
+    } else {
+        config_.gs.diskImagePaths[driveType] = path;
+        config_.setDirty();
+    }
+}
+
+void ClemensFrontend::insertSmartDisk(unsigned driveIndex, std::string path) {
+    if (isBackendRunning()) {
+        backendQueue_.insertSmartPortDisk(driveIndex, path);
+    } else {
+        config_.gs.smartPortImagePaths[driveIndex] = path;
+        config_.setDirty();
+    }
+}

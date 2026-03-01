@@ -1,5 +1,16 @@
 # Clemens IIGS
 
+### [Try the Web Demo](https://anomixer.github.io/clemens_iigs/)
+**Run Clemens IIGS directly in your browser — no installation needed.**
+
+> **ROM required on first launch**  
+> The Apple IIgs **ROM 3** image (`rom.v3`, exactly 256 KB) is required but cannot be bundled  
+> due to copyright. On your very first visit a dialog will appear asking you to locate the file  
+> on your computer. Once selected, the ROM is stored in your browser's **IndexedDB** and will  
+> load automatically on every subsequent visit — you will never be asked again.
+
+Supports disk image mounting via local file selection.
+
 Clemens is an Apple IIgs emulator for macOS (Catalina or later), Linux and Windows 10.  
 It runs most IIgs software under a ROM 3 compliant backend.  It also aims to provide a solid
 frontend for both users and developers.
@@ -107,6 +118,46 @@ cmake -B build -DCMAKE_BUILD_TYPE=<Debug|RelWithDbgInfo|Release> -DBUILD_TESTING
 cmake --build build --config <Debug|RelWithDbgInfo|Release>
 cp build/host/clemens_iigs <your_selected_install_directory>
 ```
+
+### Windows
+
+See the [Windows build instructions](#windows-1) below.
+
+### Emscripten (Web)
+
+1.  Run the automated build script (downloads Emscripten SDK and Ninja automatically):
+
+```bat
+.\build_emscripten.bat
+```
+
+2.  Serve the output (requires Python or any static HTTP server with COOP/COEP headers):
+
+```bat
+.\run_emscripten.bat
+```
+
+3.  Open `http://localhost:6931/clemens_iigs.html` in your browser.
+
+4.  **ROM selection (first launch only)**  
+    A full-screen dialog will appear asking you to select your Apple IIgs **ROM 3** image.  
+    - The file is typically named `rom.v3` and is exactly **262,144 bytes** (256 KB).  
+    - It is **not** supplied with this project due to copyright (Apple Computer, Inc.).  
+    - You must obtain a legitimate dump of ROM 3 from your own Apple IIgs hardware.  
+    - After you select the file it is saved in **IndexedDB** — future launches start automatically.
+
+5.  Once the ROM is loaded the emulator boots into the Apple IIgs startup screen.  
+    Use the disk-drive icons in the toolbar to mount `.woz`, `.2mg`, `.po` or `.dsk` images.
+
+**Web keyboard shortcuts:**
+
+| Shortcut | Action |
+|---|---|
+| `Ctrl + Alt + F8` | Toggle Fast Mode |
+| `F5` | Pause / Resume |
+| `F10` | Mouse Lock |
+| `F11` | Debugger |
+| `Ctrl + LAlt + RAlt + F1` | Apple IIgs Reset / Control Panel |
 
 ### Windows
 
