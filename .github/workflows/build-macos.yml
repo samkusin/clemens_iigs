@@ -23,7 +23,7 @@ jobs:
   build:
     # Includes SDK 10.15 and Clang 13 which should provide full coverage/support for 
     # the desired builds (Universal M1/x64 + Catalina Support)
-    runs-on: macos-11
+    runs-on: macos-13
 
     steps:
     - name: Checkout Repository
@@ -90,7 +90,7 @@ jobs:
 
     - name: Archive production artifacts
       if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref_type == 'tag')}}
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: clemens_iigs-${{github.ref_name}}-${{runner.os}}
         path: |
