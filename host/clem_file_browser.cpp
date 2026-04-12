@@ -212,7 +212,7 @@ void ClemensFileBrowser::frame(ImVec2 size) {
                     ImGui::Text("%zu KB", record.size / 1024);
                 }
             } else {
-                ImGui::Text(" ");
+                ImGui::TextUnformatted("(DIR)");
             }
             ImGui::TableSetColumnIndex(3);
             struct tm tspec;
