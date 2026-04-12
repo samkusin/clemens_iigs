@@ -23,7 +23,7 @@ jobs:
   build:
     # Includes SDK 10.15 and Clang 13 which should provide full coverage/support for 
     # the desired builds (Universal M1/x64 + Catalina Support)
-    runs-on: macos-13
+    runs-on: macos-14
 
     steps:
     - name: Checkout Repository
