@@ -3,7 +3,9 @@
 #include "clem_host_platform.h"
 #include "imgui.h"
 
+#include <algorithm>
 #include <cassert>
+#include <cctype>
 #include <system_error>
 
 #if defined(_WIN32)
@@ -324,6 +326,18 @@ auto ClemensFileBrowser::getRecordsFromDirectory(std::string directoryPathname) 
             records.emplace_back(record);
         }
     }
+
+    auto caseInsensitiveLess = [](const Record &a, const Record &b) {
+        return std::lexicographical_compare(
+            a.name.begin(), a.name.end(), b.name.begin(), b.name.end(),
+            [](unsigned char lhs, unsigned char rhs) {
+                return std::tolower(lhs) < std::tolower(rhs);
+            });
+    };
+    auto fileStart = std::partition_point(records.begin(), records.end(),
+                                          [](const Record &r) { return r.isDirectory; });
+    std::sort(records.begin(), fileStart, caseInsensitiveLess);
+    std::sort(fileStart, records.end(), caseInsensitiveLess);
 
     return records;
 }
