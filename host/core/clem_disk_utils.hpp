@@ -3,6 +3,7 @@
 
 #include "cinek/buffertypes.hpp"
 #include "clem_mmio_types.h"
+#include <string>
 #include <string_view>
 
 namespace ClemensDiskUtilities {
